@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>BillFlow - Shop & Home Billing</title>
+    <style>
+      *{
+        box-sizing: border-box;
+        margin:0;
+        padding:0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body { 
+        font-family: Arial,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+           background:#ffffff;
+           color:#111827;
+          padding-bottom:84px;
+          line-height:1.45;
+          transition:background 0.25s ease,color 0.25s ease;
+          }
+      body.dark {
+        background: #000000;
+        color: #ffffff;
+      }
+      .topbar{
+        position:sticky; 
+        top : 0;
+        z-index: 20;
+        background:#ffffff;
+        border-bottom: 1px solid #e5e7eb;
+        padding:12px 14px;
+        display: flex;
+        justify-content:space-between;
+        align-items:center;
+        transition: background 0.25s ease,border-color 0.25s ease;
+        
+      }
+      body.dark .topbar,
+      body.dark .card{
+        background: #0a0a0a;
+        border-color: #262626;
+        color: #ffffff;
+      }
+      .brand{
+        display:flex;
+        align-items:center;
+        gap:8px;
+        font-weight:700;
+        font-size:16px;
+      }
+      .brand-box {
+        background:#000000;
+        color:#ffffff;
+        padding:4px 8px;
+        border-radius:7px;
+        font-size:12px;
+        font-weight:800;
+      }
+      body.dark .brand-box {
+        background: #ffffff;
+        color: #000000;
+      }
+      .top-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .main-wrap {
+        max-width:720px;
+        margin:0 auto;
+        padding:14px;
+      }
+      .page{
+        display:none;
+      }
+      .page.active {
+        display:block;
+        animation:fadeUp 0.22s ease;
+      }
+      @keyframes fadeUp {
+        from { 
+          opacity: 0;
+          transform:translateY(8px); 
+        }
+      to {
+        opacity:1;
+        transform:translateY(0);
+      }
+       }
+      .card{
+        background:#ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius:12px;
+        padding:14px;
+        margin-bottom:12px;
+        
+      }
+      
+      .navbar{
+        position:fixed;
+        bottom:0;
+        left:0;
+        right:0;
+        z-index:30;
+        background:#ffffff;
+        border-top:1px solid #e5e7eb;
+        display:grid;
+        grid-template-columns:repeat(6,1fr);
+        padding:6px 2px 8px;
+      }
+      body.dark .navbar {
+        background: #000000;
+        border-color:#262626;
+      }
+      .nav-btn {
+        background:none;
+        border:none;
+        color:#737373;
+        font-size:11px;
+        font-weight:600;
+        padding:6px 2px;
+        position:relative;
+        cursor: pointer;
+      }
+      .nav-btn.active {
+        color:#000000;
+        font-weight:700;
+      }
+      body.dark .nav-btn.active {
+        color:#ffffff;
+      }
+      .nav-btn.active::before{
+        content: "";
+        position:absolute;
+        top :-6px;
+        left:22%;
+        right:22%;
+        height: 3px; 
+        background:#000000;
+      }
+      body.dark .nav-btn.active::before {
+        background: #ffffff;
+      }
+      #toast {
+        display: none;
+        position: fixed;
+        top: 62px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #000000;
+        color: #ffffff;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        z-index: 150;
+        font-weight: 600;
+      }
+      body.dark #toast {
+        background: #ffffff;
+        color: #000000;
+        }
+        .btn {
+          padding: 8px 13px;
+          border-radius: 9px;
+          border: 1px solid transparent;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: transform 0.12s ease;
+        }
+        .btn:active {
+          transform: scale(0.96);
+        }
+        .btn-primary {
+          background:#000000;
+          color: #ffffff;
+        }
+        body.dark .btn-primary {
+          background: #ffffff;
+          color: #000000;
+        }
+        
+      .btn-sm {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      .btn-full {
+        width: 100%;
+      }
+      .btn-outline {
+        background: #ffffff;
+        color: #000000;
+        border-color: #d4d4d4;
+      }
+      body.dark .btn-outline {
+        background: #000000;
+        color: #ffffff;
+        border-color: #333333;
+      }
+      .btn-green {
+        background: #16a34a;
+        color: #ffffff;
+      }
+      .btn-red {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+      body.dark .btn-red {
+        background: #3f1111;
+        color: #fca5a5;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #404040;
+      }
+      body.dark label {
+        color: #d4d4d4;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 9px 11px;
+        margin-bottom: 10px;
+        border: 1px solid #d4d4d4;
+        border-radius: 9px;
+        font-size: 14px;
+        background: #ffffff;
+        color: #000000;
+        outline: none;
+        direction: ltr;
+        text-align: left;
+      }
+      body.dark input,
+      body.dark select {
+        background: #000000;
+        color: #ffffff;
+        border-color: #333333;
+      }
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(0, 0 , 0, 0.65);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.24s ease,visibility 0.24s ease;
+      }
+      .modal-bg.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .modal-box {
+        background: #ffffff;
+        width: 100%;
+        max-width: 720px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 18px 18px 0 0;
+        padding: 16px;
+        border-top: 1px solid #e5e7eb;
+        transform: translateY(100%);
+        transition: transform 0.28s cubic-bezier(0.22, 1 ,0.36, 1);
+      }
+      .modal-bg.open .modal-box {
+        transform: translateY(0);
+      }
+      body.dark .modal-box {
+        background: #0a0a0a;
+        border-color: #262626;
+        color: #ffffff;
+      }
+      #partyPickerModal .modal-box,
+      #itemPickerModal .modal-box {
+        min-height: 70vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .sec-head h2 {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .item-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .item-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #e5e7eb;
+      }
+      body.dark .item-actions {
+        border-color: #262626;
+      }
+      .txt-green { color: #16a34a; }
+      .txt-red { color: #dc2626; }
+      .txt-amber { color: #d97706; }
+      .muted {
+        font-size: 12px;
+        color: #666666;
+        margin-top: 2px;
+      }
+      body.dark .muted {
+        color: #a3a3a3;
+      }
+      .empty {
+        text-align: center;
+        color: #666666;
+        padding: 24px 10px;
+        font-size: 13px;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .bg-green { background: #dcfce7; color: #166534; }
+      .bg-red { background: #fee2e2; color: #991b1b; }
+      .bg-amber { background: #fef3c7; color: #92400e; }
+      .bg-gray { background: #f3f4f6; color: #111827; }
+      body.dark .bg-gray {
+        background: #262626;
+        color: #f5f5f5;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .stat-box {
+        margin-bottom: 0;
+        padding: 12px;
+      }
+      .stat-lbl {
+        font-size: 11px;
+        color: #666666;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      body.dark .stat-lbl {
+        color: #a3a3a3;
+      }
+      .stat-num {
+        font-size: 19px;
+        font-weight: 700;
+        margin-top: 4px;
+      
+      }
+      </style>
+  </head>
+  <body>
+    <div id="toast">Saved</div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-box">Bf</span>BillFlow</div>
+      <div class="top-actions">
+        <button class="btn btn-outline btn-sm" id="themeBtn" onclick="toggleTheme()">Dark</button>
+      </div>
+    </header>
+    <main class="main-wrap">
+      <section id="tab-sales" class="page active">
+      <div class="grid2">
+        <div class="card stat-box">
+          <div class="stat-lbl">Total Sales</div>
+          <div class="stat-num txt-green" id="dSales">₹0</div>
+        </div>
+        <div class="card stat-box">
+          <div class="stat-lbl">Purchases</div>
+          <div class="stat-num" id="dBuy">₹0</div>
+      </div>
+        <div class="card stat-box">
+          <div class="stat-lbl">To Receive</div>
+          <div class="stat-num txt-amber" id="dRec">₹0</div>
+        </div>
+        <div class="card stat-box">
+          <div class="stat-lbl">To Pay</div>
+          <div class="stat-num txt-red" id="dPay">₹0</div>
+        </div>
+      </div>
+        <div class="sec-head">
+          <h2>Quick Bills</h2>
+          <button class="btn btn-primary btn-sm" onclick="openQuickBill()">+ Add Bill</button>
+        </div>
+        <div id="quickBillsList"></div>
+                           
+      </section>
+   <section id="tab-customers" class="page">
+     <div class="sec-head">
+       <h2>Customers</h2>
+       <button class="btn btn-primary btn-sm" onclick="openPartyModal('customer','')">+Add Customer</button>
+     </div>
+     <input id="custSearch" type="search" autocomplete="off" placeholder="Search customer by name, phone or GSTIN..." oninput="showCustomers()">
+     <div id="customersList"></div>
+   </section>
+      <section id="tab-vendors" class="page">
+        <div class="sec-head">
+          <h2>Vendors</h2>
+          <button class="btn btn-primary btn-sm" onclick="openPartyModal('vendor', '')">+ Add Vendor</button>
+        </div>
+        <input id="vendSearch" type="search" autocomplete="off" placeholder="Search vendor by name,phone or GSTIN..." oninput="showVendors()">
+        <div id="vendorsList"></div>
+      </section>
+      <section id="tab-products" class="page"><div class="empty">Coming soon.</div></section>
+      <section id="tab-personal" class="page"><div class="empty">Coming soon.</div></section>
+      <section id="tab-options" class="page"><div class="empty">Coming soon.</div></section>
+    </main>
+    <nav class="navbar">
+      <button class="nav-btn active" data-tab="sales" onclick="openTab('sales')">Sales</button>
+      <button class="nav-btn" data-tab="customers" onclick="openTab('customers')">Customers</button>
+      <button class="nav-btn" data-tab="vendors" onclick="openTab('vendors')">Vendors</button>
+        <button class="nav-btn" data-tab="products" onclick="openTab('products')">Products</button>
+      <button class="nav-btn" data-tab="personal" onclick="openTab('personal')">Personal</button>
+      <button class="nav-btn" data-tab="options" onclick="openTab('options')">☰ Options</button>
+    </nav>
+    <div class="modal-bg" id="partyModal" onclick="bgClose(event, 'partyModal')">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3 id="partyModalTitle">Add Customer</h3>
+          <button class="btn btn-outline btn-sm" onclick="closeModal('partyModal')">Close</button>
+        </div>
+        <input type="hidden" id="ptId">
+        <input type="hidden" id="ptKind">
+        <label>Name *</label>
+        <input id="ptName" placeholder="Full name or shop name">
+        <div class="row">
+          <div>
+            <label>Phone Number</label>
+            <input id="ptPhone" type="tel" placeholder="10-digit mobile">
+          </div>
+          <div>
+            <label>GSTIN</label>
+            <input id="ptGst" placeholder="e.g. 33ABCDE1234F1Z5">
+          </div>
+        </div>
+        <label>Opening / Current Balance (₹)</label>
+        <input id="ptBal" type="number" step="0.01" value="0">
+        <label>Address (Optional)</label>
+        <input id="ptAddr" placeholder="City / Street">
+        <button class="btn btn-primary btn-full" onclick="saveParty()">Save</button>
+      </div>
+    </div>
+    <div class="modal-bg" id="quickBillModal" onclick="bgClose(event, 'quickBillModal')">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3>Add Bill</h3>
+          <button class="btn btn-outline btn-sm" onclick="closeModal('quickBillModal')">Close</button>
+        </div>
+        <label>Bill Type</label>
+        <select id="qbType" onchange="fillQuickParties()">
+          <option value="Invoice">Sales Bill</option>
+          <option value="Purchase">Purchase Bill</option>
+        </select>
+        <label>Party</label>
+        <select id="qbParty"></select>
+        <div class="row">
+          <div>
+            <label>Bill Amount (₹)</label>
+            <input id="qbAmt" type="number" step="0.01" placeholder="0">
+          </div>
+          <div>
+            <label>Paid Now (₹)</label>
+            <input id="qbPaid" type="number" step="0.01" value="0">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full" onclick="saveQuickBill()">Save Bill</button>
+      </div>
+    </div>
+    <script>
+      var SAVE_KEY = "billflow_v7_data";
+      var THEME_KEY = "bf_theme_v7";
+      var data = {
+        profile: { name:"My Shop",phone: "", gst: "", addr: ""},
+        items : [],
+        customers: [],
+        vendors:[],
+        bills: [],
+        homeBills: []
+      };
+      var billFilter = "All";
+      var homeFilter = "All";
+      var billRows = [];
+      var ppTempMap = {};
+      var activeItemRowIdx = -1;
+      function safeGet(key){
+        try { return localStorage.getItem(key);} catch (e){ return null;}
+      }
+      function safeSet(key,val) {
+        try { localStorage.setItem(key, val); } catch (e) {}
+      }
+      function esc(str) {
+        return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+      }
+      function saveData() {
+      safeSet(SAVE_KEY, JSON.stringify(data));
+      }
+      function loadData() {
+        var raw = safeGet(SAVE_KEY);
+        if (!raw) return;
+        try {
+          var p =JSON.parse(raw);
+          if (p.profile)data.profile=p.profile;
+          if (Array.isArray(p.items))data.items = p.items;
+          if (Array.isArray(p.customers))data.customers = p.customers;
+          if (Array.isArray(p.vendors))data.vendors = p.vendors;
+          if (Array.isArray(p.bills))data.bills = p.bills;
+          if (Array.isArray(p.homeBills)) data.homeBills= p.homeBills;
+          } catch (e) {}
+      }
+              function rs(n) {
+        return "₹" + (Number(n)||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+      }
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.innerText = msg;
+        t.style.display = "block";
+        clearTimeout(window._bfToast);
+        window._bfToast = setTimeout(function() {
+          t.style.display = "none";
+        }, 2000);
+      }
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+      function closeModal(id){
+        document.getElementById(id).classList.remove("open");
+      }
+      function bgClose(e,id){
+        if (e.target && e.target.id === id) closeModal(id);
+      }
+      function applyTheme(mode) {
+        var btn = document.getElementById("themeBtn");
+        if (mode === "dark") {
+          document.body.classList.add("dark");
+          document.documentElement.setAttribute("data-theme", "dark");
+          if (btn) btn.innerText = "Light";
+        } else {
+          document.body.classList.remove("dark");
+          document.documentElement.setAttribute("data-theme","light");
+          if (btn) btn.innerText = "Dark";
+        }
+        safeSet(THEME_KEY, mode);
+      }
+      function toggleTheme() {
+        var isDark = document.body.classList.contains("dark");
+        applyTheme(isDark ? "light" : "dark");
+      }
+      function openTab(tabName){
+        var target = document.getElementById("tab-" + tabName);
+        if(!target)return;
+        var pages = document.getElementsByClassName("page");
+        for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
+        target.classList.add("active");
+        var btns = document.getElementsByClassName("nav-btn");
+        for (var j = 0; j < btns.length; j++) {
+          if (btns[j].getAttribute("data-tab") === tabName) btns[j].classList.add("active");
+          else btns[j].classList.remove("active");
+        }
+        renderAll();
+      }
+      function findParty(kind, id) {
+        var list = (kind === "customer") ?data.customers : data.vendors;
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i].id) === String(id)) return list[i];
+                       }
+        return null;
+        }
+      function openPartyModal(kind,id) {
+        var p = id ?findParty(kind, id) : null;
+        document.getElementById("ptKind").value = kind;
+        document.getElementById("ptId").value = p ? p.id : "";
+        document.getElementById("partyModalTitle").innerText = (p ?"Edit " : "Add ") + (kind === "customer" ? "Customer" : "Vendor");
+        document.getElementById("ptName").value = p ? p.name : "";
+        document.getElementById("ptPhone").value = p ? (p.phone || "") : "";
+        document.getElementById("ptGst").value = p ? (p.gst || "") : "";
+        document.getElementById("ptBal").value = p ? (p.bal || 0) : 0;
+        document.getElementById("ptAddr").value = p ? (p.addr || "") : "";
+        openModal("partyModal");
+      }
+      function saveParty() {
+        var kind = document.getElementById("ptKind").value;
+        var name = document.getElementById("ptName").value.trim();
+        if (!name) {
+          showToast("Enter name");
+          return;
+        }
+        var id = document.getElementById("ptId").value;
+        var list = (kind === "customer") ?data.customers : data.vendors;
+        var obj = {
+          id: id ? Number(id) : Date.now(),
+          name: name,
+          phone: document.getElementById("ptPhone").value.trim(),
+          gst: document.getElementById("ptGst").value.trim(),
+          bal: Number(document.getElementById("ptBal").value) || 0,
+          addr: document.getElementById("ptAddr").value.trim()
+         };
+        if (id) {
+          for (var i = 0; i < list.length; i++) {
+            if (String(list[i].id) === String(id)) list[i] = obj;
+          }
+        }else {
+          list.unshift(obj);
+        }
+        saveData();
+        closeModal("partyModal");
+        renderAll();
+        showToast("Saved");
+      }
+      function payParty(kind, id) {
+        var p = findParty(kind, id);
+        if (!p) return;
+        var msg= (kind === "customer")
+        ? "Amount received from " + p.name + " (₹):"
+          : "Amount paid to " + p.name + " (₹):";
+        var amt = Number(prompt(msg,p.bal > 0 ? p.bal: ""));
+        if (amt > 0) {
+          p.bal= Math.max(0, p.bal- amt);
+          saveData();
+          renderAll();
+          showToast("Balance updated");
+        }
+      }
+      function deleteParty(kind,id) {
+        if (!confirm("Delete this entry?")) return;
+        var list = (kind === "customer") ? data.customers : data.vendors;
+        var next = [];
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i].id) !== String(id)) next.push(list[i]);
+        }
+        if (kind === "customer") data.customers = next;
+        else data.vendors = next;
+        saveData();
+        renderAll();
+        showToast("Deleted");
+      }
+      function showCustomers() {
+        var q = document.getElementById("custSearch").value.toLowerCase().trim();
+        var html = "";
+        for (var i = 0; i < data.customers.length; i++) {
+          var c = data.customers[i];
+          var hay = (c.name + " " + (c.phone || "")+ " " + (c.gst || "") +  " " + (c.addr || "")).toLowerCase();
+          if (q && hay.indexOf(q) === -1) continue;
+          html +=
+            "<div class='card'>" +
+            "<div class='item-top'>" +
+            "<div><b>" + esc(c.name) + "</b>" +
+            "<div class='muted'>" + esc(c.phone || "No phone") + (c.gst ? " | GSTIN: " + esc(c.gst) : "") + "</div>" +
+            "</div>" +
+            "<div style='text-align:right;'><div class='muted'>To Receive</div>" +
+            "<b class='" + (c.bal > 0 ?"txt-amber" : "txt-green") + "'>" + rs(c.bal) + "</b>" +
+            "</div>" +
+            "</div>" +
+            "<div class='item-actions'>" +
+            '<button class="btn btn-primary btn-sm" onclick="payParty(\'customer\',' + c.id + ')">Receive</button>' +
+            '<button class="btn btn-outline btn-sm" onclick="openPartyModal(\'customer\',' + c.id + ')">Edit</button>' +
+            '<button class="btn btn-red btn-sm" onclick="deleteParty(\'customer\',' + c.id + ')">Delete</button>' +
+            "</div>" +
+            "</div>";
+        }
+        document.getElementById("customersList").innerHTML = html || "<div class='empty'>No matching customers.</div>";
+      }
+                function showVendors() {
+                  var q = document.getElementById("vendSearch").value.toLowerCase().trim();
+                  var html = "";
+                  for (var i = 0; i < data.vendors.length; i++) {
+                    var v = data.vendors[i];
+                    var hay = (v.name + " " + (v.phone || "") + " " + (v.gst || "") + " " + (v.addr || "")).toLowerCase();
+                    if (q && hay.indexOf(q) === -1) continue;
+                    html +=
+                      "<div class='card'>" +
+                      "<div class='item-top'>" +
+                      "<div><b>" + esc(v.name) + "</b>" +
+                      "<div class='muted'>" + esc(v.phone || "No phone") + (v.gst ? " | GSTIN: " + esc(v.gst) : "") + "</div>" +
+                      "</div>" +
+                      "<div style='text-align:right;'><div class='muted'>To Pay</div>" +
+                      "<b class='" + (v.bal > 0 ? "txt-red" : "txt-green") + "'>" + rs(v.bal) + "</b>" +
+                      "</div>" +
+                      "</div>" +
+                      "<div class='item-actions'>" +
+                      '<button class="btn btn-primary btn-sm" onclick="payParty(\'vendor\',' + v.id + ')">Pay Vendor</button>' +
+                      '<button class="btn btn-outline btn-sm" onclick="openPartyModal(\'vendor\',' + v.id + ')">Edit</button>' +
+                      '<button class="btn btn-red btn-sm" onclick="deleteParty(\'vendor\',' + v.id +')">Delete</button>' +
+                      "</div>" +
+                      "</div>";
+                  }
+                  document.getElementById("vendorsList").innerHTML = html || "<div class='empty'>No matching vendors.</div>";
+                }    
+      function showSalesSummary() {
+        var sales = 0,buy = 0,rec = 0,pay = 0;
+        for (var i = 0; i < data.bills.length; i++) {
+          var b = data.bills[i];
+          if (b.type === "Invoice") sales += Number(b.grand) || 0;
+          if (b.type === "Purchase") buy += Number(b.grand) || 0;
+        }
+        for (var j = 0; j < data.customers.length; j++) rec += Number(data.customers[j].bal) || 0;
+        for (var k = 0; k < data.vendors.length; k++) pay += Number(data.vendors[k].bal) || 0;
+        document.getElementById("dSales").innerText = rs(sales);
+        document.getElementById("dBuy").innerText = rs(buy);
+        document.getElementById("dRec").innerText = rs(rec);
+        document.getElementById("dPay").innerText = rs(pay);
+      }
+      function openQuickBill() {
+        document.getElementById("qbType").value = "Invoice";
+        document.getElementById("qbAmt").value = "";
+        document.getElementById("qbPaid").value = "0";
+        fillQuickParties();
+        openModal("quickBillModal");
+      }
+      function fillQuickParties() {
+        var isSale = document.getElementById("qbType").value === "Invoice";
+        var list = isSale ? data.customers : data.vendors;
+        var html = '<option value="">Walk-in / Cash</option>';
+        for (var i = 0; i < list.length; i++) {
+          html += '<option value="' + list[i].id + '">' + esc(list[i].name) + '</option>';
+        }
+        document.getElementById("qbParty").innerHTML = html;
+      }
+      function saveQuickBill() {
+        var type = document.getElementById("qbType").value;
+        var amt = Number(document.getElementById("qbAmt").value) || 0;
+        var paid = Number(document.getElementById("qbPaid").value) || 0;
+        if (amt <= 0) {
+          showToast("Enter bill amount");
+          return;
+        }
+        var kind = (type === "Invoice") ? "customer" : "vendor";
+        var pid = document.getElementById("qbParty").value;
+        var party = pid ? findParty(kind, pid) : null;
+        data.bills.unshift({
+          id: Date.now(),
+          type: type,
+          no: (type === "Invoice" ? "INV-" : "PUR-") + String(data.bills.length + 1).padStart(3,"0"),
+          partyName: party ? party.name : "Walk-in",
+          grand: amt,
+          paid: paid,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        if (party) party.bal = (Number(party.bal) || 0) + (amt - paid);
+        saveData();
+        closeModal("quickBillModal");
+        renderAll();
+        showToast("Bill saved");
+      }
+      function showQuickBills() {
+        var html = "";
+        for (var i = 0; i < data.bills.length; i++) {
+          var b = data.bills[i];
+          var label = (b.type === "Invoice") ? "Sales" : "Purchase";
+          html += '<div class="card"><div class="item-top"><div>' +
+            '<b>' + esc(b.no) + '</b> <span class="badge">' + label + '</span>' +
+            '<div class="muted">' + esc(b.partyName) + ' | ' + esc(b.date) + '</div></div>' +
+            '<div style="text-align:right;"><b>' + rs(b.grand) + '</b>' +
+            '<div class="muted">Due: ' + rs(b.grand - b.paid) + '</div></div></div></div>';
+        }
+        document.getElementById("quickBillsList").innerHTML = html || '<div class="empty">No bills yet.</div>';
+      }
+      function renderAll() {
+        showSalesSummary();
+        showQuickBills();
+        showCustomers();
+        showVendors();
+      }
+      applyTheme(safeGet(THEME_KEY) || "light");
+      loadData();
+      renderAll();
+</script>
+  </body>
+</html>
+      
